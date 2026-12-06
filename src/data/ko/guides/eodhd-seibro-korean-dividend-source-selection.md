@@ -1,7 +1,7 @@
 ---
 locale: 'ko'
 sourceId: 'eodhd-seibro-korean-dividend-source-selection'
-sourceRevision: '62ee0348424be85093c9258d915fe8679b4ad4a338b8408f4a58d32af527f0aa'
+sourceRevision: 'ff308c73c32ff7878ce59bbbaac209f3d4d95476afa94cd2aeddc13fbc14dcd4'
 translationReviewedAt: '2026-10-21'
 title: "EODHD 한국 배당 지급일 누락: SEIBRO와 시장별로 분리 수집하기"
 h1: "EODHD 한국 배당 지급일 누락: SEIBRO와 시장별로 분리 수집하기"
@@ -65,3 +65,5 @@ def active_dividend_rows(listing_market, instrument_kind, rows):
 [과거 SEIBRO 수집 범위·건수 검증 사례](../seibro-dividend-pagination-count-mismatch/)는 이전 GetBeta 코드에 고정되어 있습니다. 이번에 검토한 더 새로운 주식 어댑터는 표시된 총건수가 실제보다 많더라도, 수신한 행 바로 다음부터 표시된 나머지 범위가 모두 정상적인 빈 응답이고 재조회한 총건수가 같을 때만 확인된 이벤트를 유지할 수 있습니다. 중간 구간 누락, 총건수 변동, 잘못된 응답 형식은 여전히 실패로 처리합니다. 이 동작은 전체 과거 이력이나 최근 12개월(TTM)의 완전성을 인증하지 않습니다.
 
 여기서는 실제 SEIBRO·EODHD 호출, 유료 API 사용, 운영 수집, 백필 완료, 배포를 검증하지 않았습니다. 소스 저장소 링크에는 접근 권한이 필요할 수 있습니다. 검색 표현은 후보이며 검색량, 색인, 순위 결과를 주장하지 않습니다.
+
+한국 배당 사건을 확인한 다음에는 [SEIBRO 현물배당의 평가액과 현금 구분](../seibro-in-kind-dividend-cash-scope/) 사례로 현금 집계 기준을 확인하세요.
