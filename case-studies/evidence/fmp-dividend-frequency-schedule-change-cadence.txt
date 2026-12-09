@@ -1,0 +1,4 @@
+Source: https://site.financialmodelingprep.com/developer/docs/changelog
+Checked: 2026-12-09
+
+The frequency label on dividend records is now more accurate when a company moves to a more frequent payout schedule, such as from quarterly to monthly.

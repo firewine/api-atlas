@@ -60,7 +60,7 @@ FMP provides deep fundamental data — financial statements, ratios, insider tra
 | `GET /ratios` | Financial ratios (P/E, ROE, etc.) |
 | `GET /key-metrics` | Key metrics per share |
 | `GET /insider-trading` | Insider transactions |
-| `GET /stock-dividend` | Dividend history |
+| `GET /dividends` | Dividend history |
 | `GET /analyst-estimates` | Consensus estimates |
 | `GET /etf-holder` | ETF holdings |
 
@@ -106,14 +106,14 @@ print(f"P/E: {r['peRatio']:.1f}, ROE: {r['returnOnEquity']:.1%}, Div yield: {r['
 ## Python example: dividend history
 
 ```python
-def get_dividends(symbol: str, limit: int = 10) -> list[dict]:
-    """Dividend payment history. Useful for dividend investors."""
-    resp = httpx.get(f"{BASE}/stock-dividend", params={"symbol": symbol, "limit": limit, "apikey": API_KEY}, timeout=15)
+def get_dividends(symbol: str) -> list[dict]:
+    """Dividend payment history from Stable Dividends Company."""
+    resp = httpx.get(f"{BASE}/dividends", params={"symbol": symbol, "apikey": API_KEY}, timeout=15)
     resp.raise_for_status()
     return resp.json()
 
 # Example
-divs = get_dividends("AAPL", limit=4)
+divs = get_dividends("AAPL")[:4]
 for d in divs:
     print(f"{d['date']}: ${d['dividend']} (yield: {d.get('yield', 'N/A')})")
 ```

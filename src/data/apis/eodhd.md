@@ -76,38 +76,43 @@ curl "https://eodhd.com/api/eod/AAPL.US?api_token=<redacted>
 
 The EOD endpoint defaults to CSV. Set `fmt=json` when a JSON response is easier to consume. Keep the token server-side even though query-string authentication is supported.
 
-## Python example: dividend history with defensive parsing
+## Python example: keep both dividend amount bases
+
+In [dividend-history JSON](https://eodhd.com/financial-apis/api-splits-dividends#dividends-history-api), `unadjustedValue` is the dividend per share in payout-period share units; `value` is split-adjusted. Use the former with eligible shares on the original basis. Keep the provider's `currency` as supplied; a listing's quote currency is not proof of payment currency.
 
 ```python
 import httpx
 from decimal import Decimal
 
 BASE = "https://eodhd.com/api"
-TOKEN = "your_api_token"  # keep server-side
 
-def get_dividends(ticker: str, exchange: str = "US") -> list[dict]:
-    """Fetch dividend history, skipping rows with missing critical fields."""
-    url = f"{BASE}/div/{ticker}.{exchange}"
-    resp = httpx.get(url, params={"api_token": TOKEN, "fmt": "json"}, timeout=30)
-    resp.raise_for_status()
-    rows = []
-    for row in resp.json():
-        # paymentDate is frequently null in practice — don't assume it exists
-        amount = row.get("value")
-        if amount is None:
-            continue
-        rows.append({
-            "ex_date": row.get("date"),
-            "payment_date": row.get("paymentDate"),  # may be None
-            "amount": Decimal(str(amount)),
-            "currency": row.get("currencyCode", "USD"),
-        })
-    return rows
+def decimal_or_none(value):
+    return None if value is None or value == "" else Decimal(str(value))
 
-# Example: SCHD.US dividends
-for div in get_dividends("SCHD")[:3]:
-    print(div["ex_date"], div["amount"], div["currency"])
+def parse_dividend(row):
+    return {
+        "ex_date": row.get("date"),
+        "payment_date": row.get("paymentDate"),
+        "payout_period_dps": decimal_or_none(row.get("unadjustedValue")),
+        "split_adjusted_dps": decimal_or_none(row.get("value")),
+        "currency": row.get("currency") or None,
+    }
+
+def get_dividends(symbol: str, token: str) -> list[dict]:
+    response = httpx.get(
+        f"{BASE}/div/{symbol}",
+        params={"api_token": token, "fmt": "json"},
+        timeout=30,
+    )
+    response.raise_for_status()
+    return [parse_dividend(row) for row in response.json()]
 ```
+
+Missing amounts or dates stay unknown; zero is not missing. Do not substitute adjusted DPS for missing payout-period DPS or default a missing currency to USD. For example, a synthetic row with `currency: "GBP"` remains GBP.
+
+[Apple's May 14, 2020 distribution](https://investor.apple.com/dividend-history/default.aspx) paid USD 0.82 per then-current share. The May 8 ex-date row in the vendor's published example pairs 0.82 with an adjusted 0.205 after the 4-for-1 split. Ten eligible original shares give USD 8.20 gross, not USD 2.05. On a consistently adjusted basis, 40 shares × USD 0.205 also gives USD 8.20. This is a gross entitlement example, not a broker posting after withholding or FX conversion.
+
+Reviewed 2026-12-09 against the endpoint documentation and Apple's published record; no live API request. For missing events rather than amount basis, see the [EODHD dividend delay and cache guide](../../guides/eodhd-dividend-delay-cache-refresh/).
 
 ## Key endpoints
 

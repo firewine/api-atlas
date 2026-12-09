@@ -1,8 +1,8 @@
 ---
 locale: 'ko'
 sourceId: 'eodhd'
-sourceRevision: 'e6f8d43212b1aa09d21e6ce233244ea7409f58fc03d0c8058f7d70e1dc38427e'
-translationReviewedAt: '2026-10-21'
+sourceRevision: '60652b339e0a52abe8fc5f3ef2496d72793f31530128fb7330d8e81f2b033313'
+translationReviewedAt: '2026-12-09'
 title: "EODHD API: 주가·배당 데이터 범위와 연동 시 확인할 제약"
 h1: "EODHD API: 주가·배당 데이터 범위와 연동 시 확인할 제약"
 description: "EODHD의 과거 OHLCV, 배당·분할, 기업 기초 데이터와 주요 엔드포인트를 살펴보고 배당 날짜 누락, 종가 기준, 이용권 등 연동 전에 확인할 제약을 정리합니다."
@@ -19,7 +19,11 @@ EODHD(EOD Historical Data)는 하나의 좁은 피드가 아니라 여러 시장
 
 원문의 EOD 요청 예시는 `AAPL.US`처럼 거래소가 포함된 종목 식별자를 사용합니다. EOD 엔드포인트의 기본 응답은 CSV이며, JSON이 필요하면 `fmt=json`을 지정합니다. `api_token` 쿼리 매개변수를 사용하더라도 토큰은 서버에서 보관해야 합니다.
 
-배당 이력을 처리할 때는 `value`, `date`, `paymentDate`, `currencyCode`의 의미와 누락 가능성을 구분하세요. 원문의 Python 예제는 금액이 없는 행을 건너뛰고 `Decimal(str(amount))`로 금액을 읽으며, 없는 `paymentDate`를 `None`으로 남깁니다. 이런 파싱 처리만으로 배당 이벤트의 완전성이나 날짜의 정확성이 확인되는 것은 아닙니다.
+[배당 이력 JSON](https://eodhd.com/financial-apis/api-splits-dividends#dividends-history-api)의 `unadjustedValue`는 지급 당시 주식 수 기준 주당액, `value`는 분할 조정 주당액입니다. 현금 권리액은 지급 당시 주당액과 같은 기준의 권리 보유 수량을 곱합니다. 통화는 `currency` 그대로 사용합니다. 예를 들어 가상 GBP 행은 GBP로 남기고, 통화나 지급 당시 주당액이 빠지면 USD나 분할 조정값으로 채우지 않습니다. 0과 누락은 구분하고, `date`(배당락일)와 `paymentDate`(지급일)도 별도로 보존합니다.
+
+[애플의 2020년 5월 14일 지급 배당](https://investor.apple.com/dividend-history/default.aspx)은 당시 주당 0.82달러였습니다. EODHD 문서의 5월 8일 배당락 행은 4대 1 분할 조정값 0.205달러도 보여 줍니다. 당시 권리 보유 10주는 세전 8.20달러이고, 같은 10주에 조정값을 곱한 2.05달러는 잘못된 계산입니다. 분할 조정 기준끼리는 40주 × 0.205달러로 같은 8.20달러가 됩니다. 이는 세전 권리액 예시이며, 원천징수나 환전 후 계좌 입금액을 뜻하지 않습니다.
+
+2026-12-09에 공급자 문서와 발행사 이력을 대조했습니다. 신규 API 호출은 하지 않았습니다.
 
 ## 주요 엔드포인트
 
