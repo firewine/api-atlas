@@ -1,0 +1,4 @@
+Source: https://alpaca.statuspage.io/incidents/rdrx4t6p9qb9
+Checked: 2026-12-12
+
+Backfill of events completed.
