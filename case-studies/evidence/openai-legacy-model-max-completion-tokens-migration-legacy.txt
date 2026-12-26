@@ -1,0 +1,4 @@
+Source: https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+Checked: 2026-12-26
+
+`max_tokens` is deprecated.

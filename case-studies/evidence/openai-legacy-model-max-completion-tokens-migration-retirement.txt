@@ -1,0 +1,4 @@
+Source: https://developers.openai.com/api/docs/deprecations
+Checked: 2026-12-26
+
+Jan 14, 2027  | `gpt-4o-mini`, `gpt-4o-mini-2024-07-18`  | Deprecated  | `gpt-6-luna`

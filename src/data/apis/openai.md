@@ -89,17 +89,21 @@ Evaluate models using your own representative inputs, latency target, and output
 ## Python example: chat completion with error handling
 
 ```python
+import os
 import httpx
 
-API_KEY = "your_openai_api_key"
+API_KEY = os.environ["OPENAI_API_KEY"]
 BASE = "https://api.openai.com/v1"
 
-def chat(messages: list[dict], model: str = "gpt-4o-mini", **kwargs) -> str:
+def chat(messages: list[dict], model: str = "gpt-6-luna",
+         max_completion_tokens: int = 2048) -> str:
     """Send a chat completion request. Raises on API errors."""
     resp = httpx.post(
         f"{BASE}/chat/completions",
         headers={"Authorization": f"Bearer {API_KEY}"},
-        json={"model": model, "messages": messages, **kwargs},
+        json={"model": model, "messages": messages,
+              "max_completion_tokens": max_completion_tokens,
+              "reasoning_effort": "none"},
         timeout=60,
     )
     if resp.status_code == 429:
@@ -107,7 +111,11 @@ def chat(messages: list[dict], model: str = "gpt-4o-mini", **kwargs) -> str:
     if resp.status_code == 401:
         raise RuntimeError("Invalid API key")
     resp.raise_for_status()
-    return resp.json()["choices"][0]["message"]["content"]
+    choice = resp.json()["choices"][0]
+    message = choice["message"]
+    if choice["finish_reason"] != "stop" or message.get("refusal") or not message.get("content"):
+        raise RuntimeError("No complete text response; inspect the completion status")
+    return message["content"]
 
 def list_models() -> list[str]:
     resp = httpx.get(f"{BASE}/models", headers={"Authorization": f"Bearer {API_KEY}"}, timeout=30)
@@ -120,5 +128,6 @@ print(chat([{"role": "user", "content": "What is 2+2? Answer in one word."}]))
 **Notes:**
 - Auth is `Authorization: Bearer <key>`; never expose keys client-side
 - 429 means rate limit — respect `retry-after` headers and back off
-- Model names change frequently; call `/models` or check docs for current IDs
+- As checked on 2026-12-26, the [official deprecations schedule](https://developers.openai.com/api/docs/deprecations) lists GPT-4o-mini for shutdown on January 14, 2027 and GPT-6 Luna as its successor. The example targets [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna); verify project access and [parameter compatibility](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) for any alternate model. Source-reviewed example, not a live API test.
+- Complimentary data-sharing tokens are distinct from rate limits: see the [official eligibility and whole-request charging rules](https://help.openai.com/en/articles/10306912-sharing-feedback-evaluation-and-fine-tuning-data-and-api-inputs-and-outputs-with-openai) (checked 2026-12-26). Never share sensitive, confidential or proprietary data to qualify.
 - Use the official `openai` Python SDK for streaming, retries, and type safety in production

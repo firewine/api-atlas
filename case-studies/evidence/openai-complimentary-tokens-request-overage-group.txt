@@ -1,0 +1,4 @@
+Source: https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/usage/methods/completions
+Checked: 2026-12-26
+
+group_by=service_tier

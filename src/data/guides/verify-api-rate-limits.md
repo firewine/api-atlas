@@ -2,7 +2,7 @@
 title: "How to verify API rate limits"
 summary: "Record quota facts without turning a stale pricing table or old blog post into production truth."
 order: 6
-updatedAt: "2026-09-13"
+updatedAt: "2026-12-26"
 tags: ["verification", "rate-limits", "sources"]
 ---
 
@@ -49,3 +49,7 @@ Do not generate abusive traffic to discover a threshold. Read the documentation 
 Keep the limit out of scattered application constants. Centralize throttling configuration, read server headers where reliable, and expose a runtime override. Attach a next-review date to published facts—weekly for fast-moving AI quotas, slower for stable public APIs.
 
 When an official page changes, open a reviewable content change. A hash difference is evidence to inspect, not permission to publish arbitrary extracted text.
+
+## Separate complimentary usage from rate limits
+
+OpenAI's [data-sharing incentive FAQ](https://help.openai.com/en/articles/10306912-sharing-feedback-evaluation-and-fine-tuning-data-and-api-inputs-and-outputs-with-openai) (checked 2026-12-26) describes a daily organization-level allowance across eligible model groups, not a request throttling threshold. A request crossing that allowance is billed in full. Compare enrolled project usage and Costs for the same UTC day, rather than assuming every successful request is free. For the detailed workflow see [OpenAI complimentary-token request overage](../openai-complimentary-tokens-request-overage/).

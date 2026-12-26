@@ -1,0 +1,4 @@
+Source: https://github.com/open-metadata/OpenMetadata/issues/36739
+Checked: 2026-12-26
+
+OpenAICompletionClient.buildRequestBody

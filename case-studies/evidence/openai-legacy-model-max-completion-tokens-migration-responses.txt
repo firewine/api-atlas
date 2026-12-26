@@ -1,0 +1,4 @@
+Source: https://developers.openai.com/api/docs/guides/reasoning
+Checked: 2026-12-26
+
+`max_output_tokens`

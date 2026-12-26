@@ -1,0 +1,4 @@
+Source: https://github.com/open-metadata/OpenMetadata/pull/39201
+Checked: 2026-12-26
+
+completeSendsMaxCompletionTokensAndOmitsTemperatureOverHttpForGpt5Mini
