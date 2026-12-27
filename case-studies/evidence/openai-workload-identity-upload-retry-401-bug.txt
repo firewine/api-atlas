@@ -1,0 +1,4 @@
+Source: https://github.com/openai/openai-python/pull/4441
+Checked: 2026-12-27
+
+a workload identity token after a 401

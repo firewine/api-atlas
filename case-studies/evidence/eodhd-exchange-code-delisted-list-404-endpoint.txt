@@ -1,0 +1,4 @@
+Source: https://eodhd.com/financial-apis/exchanges-api-list-of-tickers-and-trading-hours
+Checked: 2026-12-27
+
+https://eodhd.com/api/exchange-symbol-list/WAR?api_token=YOUR_API_TOKEN&fmt=json

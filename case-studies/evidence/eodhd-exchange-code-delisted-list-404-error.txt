@@ -1,0 +1,4 @@
+Source: https://eodhd.com/financial-apis/exchanges-api-list-of-tickers-and-trading-hours
+Checked: 2026-12-27
+
+HTTP 404 with “Exchange Not Found.”

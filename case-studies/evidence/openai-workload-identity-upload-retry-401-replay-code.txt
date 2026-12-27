@@ -1,0 +1,4 @@
+Source: https://github.com/openai/openai-python/blob/v3.73.0/src/openai/_base_client.py
+Checked: 2026-12-27
+
+if tell() != position:
